@@ -15,6 +15,7 @@
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 /*global imports, print */
+import Gio from 'gi://Gio';
 import St from 'gi://St';
 import Clutter from 'gi://Clutter';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
@@ -31,6 +32,7 @@ import {Launcher as launcher, initStats} from './modes/launcher.js';
 
 import * as ModeUtilsModule from './modes/modeUtils.js';
 
+import * as dbus from './dbus.js';
 import * as util from './util.js';
 import * as controlCenter from './controlCenter.js';
 
@@ -524,10 +526,16 @@ export default class SwitcherExtension extends Extension {
     Convenience.initSettings(this._settings);
     initStats();
     _enable();
+    this._dbus = Gio.DBusExportedObject.wrapJSObject(dbus.DBUS_INTERFACE, this);
+    this._dbus.export(Gio.DBus.session, dbus.DBUS_PATH);
   }
 
   disable() {
     this._settings = null;
     _disable();
+  }
+
+  showUI() {
+    _showUI()
   }
 }
